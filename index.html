@@ -524,6 +524,14 @@
     // Claude's page viewer has its own way to download; a normal website uses a download link.
     const viewer = window.claude && window.claude.use ? window.claude.use('downloads').catch(() => null) : null;
 
+    // On a phone the button opens the share sheet with the PDF alone. Sharing from the phone's own
+    // preview of a downloaded file also sends this page's link.
+    const canShareFile = () => {
+      try { return !viewer && matchMedia('(pointer: coarse)').matches && navigator.canShare({ files: [new File(['x'], 'x.pdf', { type: 'application/pdf' })] }); }
+      catch (e) { return false; }
+    };
+    if (canShareFile()) $('pdfBtn').textContent = 'Share or save';
+
     async function getPdf() {
       if (!useSerial()) return;
       drawSlip();
@@ -536,6 +544,9 @@
           const downloads = await viewer;
           if (!downloads) { showToast('Download is not available in this view'); return; }
           await downloads.save({ filename: name, data: file });
+        } else if (canShareFile()) {
+          await navigator.share({ files: [new File([file], name, { type: 'application/pdf' })] }); // no title, text or link
+          return;
         } else {
           const link = document.createElement('a');
           link.href = URL.createObjectURL(file);
@@ -547,7 +558,7 @@
         }
         showToast(`Slip ${serial} downloaded`);
       } catch (e) {
-        showToast(e && e.code === 'declined' ? 'Download cancelled' : 'The PDF could not be downloaded');
+        showToast(e && e.name === 'AbortError' ? 'Not shared. Tap again to share this slip.' : e && e.code === 'declined' ? 'Download cancelled' : 'The PDF could not be downloaded');
       }
     }
 
