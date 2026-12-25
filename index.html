@@ -77,7 +77,7 @@
 
     .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
     .two .wide { grid-column: 1 / -1; }
-    #serialNo, #charge { font-size: 1.3rem; font-weight: 700; }
+    #serialNo { font-size: 1.3rem; font-weight: 700; }
     .actions { display: flex; gap: 12px; margin-top: 20px; }
     .actions .btn-primary { flex: 1; }
     .error-msg { margin: 8px 0; color: var(--bad); font-weight: 600; }
@@ -182,8 +182,7 @@
       <h2 tabindex="-1">Check and download</h2>
       <p class="words" id="netWords" aria-live="polite"></p>
       <div class="two">
-        <div><label for="serialNo">Serial no.</label><input id="serialNo" type="text" inputmode="numeric" autocomplete="off" /></div>
-        <div><label for="charge">Charge (Rs.)</label><input id="charge" type="number" min="0" step="any" inputmode="decimal" /></div>
+        <div class="wide"><label for="serialNo">Serial no.</label><input id="serialNo" type="text" inputmode="numeric" autocomplete="off" /></div>
         <div><label for="weighingTime">Gross time</label><input id="weighingTime" type="time" /></div>
         <div><label for="tareTime">Tare time</label><input id="tareTime" type="time" /></div>
         <div class="wide"><label for="sheetDate">Date</label><input id="sheetDate" type="date" /></div>
@@ -211,8 +210,9 @@
     const ADDRESS = 'Khammam Dist., Telangana'; // fixed on every slip
     const NAME = 'Hanuman Weighbridge'; // fixed on every slip
     const PHONE = '9885959593'; // fixed on every slip
-    const FIELDS = ['vehicleNo', 'material', 'grossWeight', 'weighingTime', 'tareWeight', 'tareTime', 'charge', 'serialNo', 'sheetDate'];
-    const CLEARED = ['vehicleNo', 'material', 'grossWeight', 'tareWeight', 'charge'];
+    const CHARGE = 300; // rupees, fixed on every slip
+    const FIELDS = ['vehicleNo', 'material', 'grossWeight', 'weighingTime', 'tareWeight', 'tareTime', 'serialNo', 'sheetDate'];
+    const CLEARED = ['vehicleNo', 'material', 'grossWeight', 'tareWeight'];
     const $ = id => document.getElementById(id);
 
     // Storage can be blocked or full, so reads and writes never stop the page.
@@ -329,7 +329,7 @@
         tareTime: $('tareTime').value || '-',
         address: ADDRESS,
         phone: PHONE,
-        charge: $('charge').value,
+        charge: CHARGE,
         netWeight: $('netWeight').textContent
       };
     }
@@ -383,7 +383,7 @@
     }
 
     // ----- The slip: one drawing used for the preview, the PDF and printing -----
-    const SAMPLE = { vehicleNo: 'TG00XX0000', material: 'Broken rice', grossWeight: '20000', tareWeight: '8000', charge: '50' };
+    const SAMPLE = { vehicleNo: 'TG00XX0000', material: 'Broken rice', grossWeight: '20000', tareWeight: '8000' };
     const slipDate = v => v ? v.split('-').reverse().join('-') : '';
     const slipTime = v => {
       if (!v || v === '-') return '';
@@ -477,10 +477,8 @@
       text('Weights entered by operator.', 480, 438, 20);
 
       // Charge and signature
-      if (parseFloat(d.charge) >= 0) {
-        text('WEIGHING CHARGE', 64, 516, 20);
-        typedText('Rs. ' + parseFloat(d.charge).toLocaleString('en-IN'), 284, 517, 27, { max: 250 });
-      }
+      text('WEIGHING CHARGE', 64, 516, 20);
+      typedText('Rs. ' + CHARGE.toLocaleString('en-IN'), 284, 517, 27, { max: 250 });
       box(560, 478, 448, 58, '#fff', 1.5);
       text("Operator's signature", 994, 528, 16, { align: 'right' });
       text('బయలుదేరే ముందు తూకం సరిచూసుకోండి.  Please check the weight before you leave.', 525, 561, 19, { align: 'center', max: 940 });
@@ -568,7 +566,7 @@
 
     // ----- Steps: lorry, material, gross, tare, slip. One question on the screen at a time. -----
     const VEHICLES_KEY = 'hanuman_weight_vehicles_v1';
-    const LORRY_KEY = 'hanuman_weight_lorry_details_v1'; // each lorry's last material and charge
+    const LORRY_KEY = 'hanuman_weight_lorry_details_v1'; // each lorry's last material
     const FIRST_VEHICLES = ['AP02V5400', 'TS04T4947'];
     const MATERIALS = ['Broken rice', 'Rice', 'Paddy', 'Rice bran', 'Rice husk'];
     const ASKED = ['vehicleNo', 'material', 'grossWeight', 'tareWeight'];
@@ -603,7 +601,7 @@
       if (!v) return;
       vehicles = [v, ...vehicles.filter(x => x !== v)].slice(0, 50); // latest first
       writeStore(VEHICLES_KEY, vehicles);
-      writeStore(LORRY_KEY, { ...readStore(LORRY_KEY, {}), [v]: { material: $('material').value.trim(), charge: $('charge').value } });
+      writeStore(LORRY_KEY, { ...readStore(LORRY_KEY, {}), [v]: { material: $('material').value.trim() } });
     }
     function tapLorry(v) {
       if (removing) {
@@ -616,7 +614,7 @@
       }
       const last = readStore(LORRY_KEY, {})[v];
       $('vehicleNo').value = v;
-      if (last) { $('material').value = last.material; $('charge').value = last.charge; }
+      if (last) $('material').value = last.material;
       fire('vehicleNo');
       next();
     }
@@ -648,7 +646,7 @@
       $('lorries').classList.toggle('removing', removing);
       $('lorries').replaceChildren(...vehicles.filter(v => !typing || v.includes(lorry)).map(v => {
         const d = details[v] || {};
-        const note = removing ? 'Tap to remove' : [d.material, d.charge && 'Rs. ' + d.charge].filter(Boolean).join(', ');
+        const note = removing ? 'Tap to remove' : d.material;
         return tile(v, note, !removing && v === lorry, () => tapLorry(v));
       }));
       $('removeLorry').textContent = removing ? 'Done removing' : 'Remove a lorry from this list';
