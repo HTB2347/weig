@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Weight Sheet Maker</title>
-  <meta name="theme-color" content="#560e19" />
+  <title>Weight Slip</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="theme-color" content="#560e19" />
   <meta name="apple-mobile-web-app-title" content="Weight Slip" />
   <style>
     /* Colours and letters from the Anjana brand book. The slip keeps its own yellow design. */
@@ -25,61 +25,63 @@
     body { margin: 0; background: var(--cream); color: var(--ink); font: 17px/1.45 Anek, "Noto Sans Telugu", system-ui, sans-serif; }
     button, input { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 
-    .top { display: flex; align-items: center; gap: 12px; padding: 12px max(20px, calc(50vw - 580px)); background: var(--dark); color: var(--cream); }
+    .top { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 max(16px, calc(50vw - 580px)); background: var(--dark); color: var(--cream); }
     .top svg { flex: none; }
     h1 { margin: 0; font: 900 1.3rem/1.2 Cinzel, serif; }
-    .layout { max-width: 1200px; margin: 0 auto; padding: 24px 20px; }
 
-    .form-card { background: var(--paper); border-radius: 12px; padding: 20px; }
-    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
-    .wide { grid-column: 1 / -1; }
+    /* What is entered so far. Tap one to change it. */
+    .so-far { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--line); background: var(--paper); }
+    .so-far button { min-height: 60px; padding: 6px 2px; border: 0; border-bottom: 4px solid transparent; background: none; text-align: center; line-height: 1.25; cursor: pointer; }
+    .so-far button + button { border-left: 1px solid #ece3da; }
+    .so-far small { display: block; font-size: .85rem; color: var(--soft); }
+    .so-far b { display: block; min-height: 1.25em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .95rem; }
+    .so-far button[aria-current] { border-bottom-color: var(--maroon); background: var(--cream); }
+
+    .step { padding: 16px; }
+    .step[hidden] { display: none; }
+    h2 { margin: 0 0 12px; font-size: 1.35rem; line-height: 1.25; }
+    h2:focus { outline: none; }
     label { display: block; margin-bottom: 4px; font-size: 1rem; font-weight: 600; }
-    input { display: block; width: 100%; min-width: 0; height: 48px; padding: 0 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; transition: border-color .15s ease, box-shadow .15s ease; }
-    input::placeholder { color: #7d6d6b; opacity: 1; }
+    input { display: block; width: 100%; min-width: 0; height: 52px; padding: 0 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
+    input::placeholder { color: #7d6d6b; opacity: 1; text-transform: none; font-weight: 400; }
     input:focus { outline: none; border-color: var(--maroon); box-shadow: 0 0 0 2px var(--maroon); }
-    input.bad, input.bad:focus { border-color: var(--bad); box-shadow: 0 0 0 2px var(--bad); }
-    input[type=number] { -moz-appearance: textfield; appearance: textfield; }
-    input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input.bad { border-color: var(--bad); box-shadow: 0 0 0 2px var(--bad); }
+    #vehicleNo { text-transform: uppercase; font-weight: 700; }
+    .type { display: flex; gap: 8px; margin-top: 16px; }
+    .type input { flex: 1; }
 
-    /* What decides the bill is the largest: vehicle, weights and net. */
-    #vehicleNo, #grossWeight, #tareWeight { height: 56px; font-size: 1.5rem; font-weight: 700; }
-    #weighingTime, #tareTime { height: 56px; }
-    #vehicleNo::placeholder { font-size: 1.05rem; font-weight: 400; }
-    .net-box { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; padding: 12px 16px; background: var(--dark); color: var(--cream); border-radius: 8px; }
-    .net-box > :first-child { font-weight: 600; }
-    #netWeight { font-size: 1.9rem; font-weight: 700; line-height: 1.25; }
-    #netWords { flex-basis: 100%; min-height: 1.45em; }
-
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    .chip { min-height: 44px; padding: 0 14px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
-    .chip[aria-pressed=true] { background: var(--maroon); border-color: var(--maroon); color: #fff; font-weight: 600; }
-    .btn { min-height: 48px; padding: 0 16px; border: 1px solid var(--maroon); border-radius: 8px; background: var(--paper); color: var(--maroon); font-weight: 600; cursor: pointer; }
+    .btn { min-height: 52px; padding: 0 18px; border: 1px solid var(--maroon); border-radius: 8px; background: var(--paper); color: var(--maroon); font-weight: 600; cursor: pointer; }
     .btn-primary { background: var(--maroon); color: #fff; font-size: 1.1rem; }
+    .link { min-height: 44px; margin-top: 8px; padding: 0; border: 0; background: none; color: var(--maroon); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .tiles button { min-height: 76px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); font-size: 1.15rem; font-weight: 700; line-height: 1.3; text-align: left; cursor: pointer; }
+    .tiles small { display: block; font-size: .95rem; font-weight: 400; color: var(--soft); }
+    .tiles button[aria-pressed=true] { border-color: var(--maroon); background: var(--maroon); color: #fff; }
+    .tiles.removing button { border-color: var(--bad); color: var(--bad); }
+    button { transition: transform .1s ease; }
+    button:active { transform: scale(.97); }
+    button:focus-visible { outline: 3px solid var(--dark); outline-offset: 2px; }
+    @media (hover: hover) { .btn:hover, .tiles button:not([aria-pressed=true]):hover, .pad button:hover { background: var(--cream); } .btn-primary:hover { background: var(--dark); } }
+
+    .weight { display: flex; align-items: baseline; justify-content: flex-end; gap: 8px; padding: 4px 16px; border: 2px solid var(--maroon); border-radius: 12px; font-size: 1.3rem; font-weight: 600; }
+    .weight output { font-size: 2.7rem; font-weight: 700; line-height: 1.3; }
+    .weight output.none { color: #8a7b75; }
+    .words { min-height: 1.45em; margin: 4px 0 8px; color: var(--soft); }
+    .net { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 8px 0; padding: 8px 16px; border-radius: 8px; background: var(--dark); color: var(--cream); font-weight: 600; }
+    #netWeight { font-size: 1.6rem; font-weight: 700; line-height: 1.3; }
+    .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .pad svg { display: block; margin: auto; }
+    .pad button { height: clamp(48px, 8.4vh, 64px); border: 1px solid var(--line); border-radius: 12px; background: var(--paper); font-size: 1.6rem; font-weight: 600; cursor: pointer; }
+    .after-pad { display: flex; gap: 12px; margin-top: 12px; }
+    .after-pad .btn-primary { flex: 1; }
+
+    .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+    .two .wide { grid-column: 1 / -1; }
+    #serialNo, #charge { font-size: 1.3rem; font-weight: 700; }
     .actions { display: flex; gap: 12px; margin-top: 20px; }
     .actions .btn-primary { flex: 1; }
-    .chip, .btn { transition: background-color .15s ease, color .15s ease, transform .1s ease; }
-    button:active { transform: scale(.98); }
-    button:focus-visible { outline: 3px solid var(--dark); outline-offset: 2px; }
-    @media (hover: hover) { .btn:hover { background: var(--cream); } .btn-primary:hover { background: var(--dark); } .chip:not([aria-pressed=true]):hover { border-color: var(--maroon); } }
-
-    .error-msg { margin: 4px 0 0; color: var(--bad); font-weight: 600; }
-    .grid > .error-msg { margin: -8px 0 0; }
+    .error-msg { margin: 8px 0; color: var(--bad); font-weight: 600; }
     .error-msg:empty { display: none; }
-
-    .combo { position: relative; }
-    .combo input { padding-right: 52px; text-transform: uppercase; }
-    .combo input::placeholder { text-transform: none; }
-    .combo-open { position: absolute; top: 0; right: 0; width: 50px; height: 56px; padding: 0; border: 0; background: none; color: var(--maroon); cursor: pointer; }
-    .combo-open svg { display: block; margin: auto; transition: transform .15s ease; }
-    .combo-open[aria-expanded=true] svg { transform: rotate(180deg); }
-    #vehicleList { position: absolute; z-index: 5; top: calc(100% + 5px); left: 0; right: 0; max-height: 246px; overflow-y: auto; background: var(--paper); border: 1px solid var(--maroon); border-radius: 8px; box-shadow: 0 10px 24px rgba(86, 14, 25, .2); }
-    #vehicleList[hidden] { display: none; }
-    #vehicleList div { display: flex; }
-    #vehicleList div + div { border-top: 1px solid #ece3da; }
-    #vehicleList button { min-height: 48px; border: 0; background: none; cursor: pointer; }
-    #vehicleList button:first-child { flex: 1; padding: 0 12px; text-align: left; font-size: 1.2rem; font-weight: 600; }
-    #vehicleList button:last-child { width: 50px; font-size: 1.3rem; color: var(--soft); }
-    #vehicleList button:hover, #vehicleList button:focus-visible { background: var(--cream); outline: none; }
 
     #slipOpen { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
     #slipOpen:active { transform: none; }
@@ -94,26 +96,25 @@
     .toast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
     .toast button { min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--cream); font-weight: 700; text-decoration: underline; cursor: pointer; }
 
-    /* Computer: form on the left, slip on the right and always in sight. */
+    /* Computer: steps on the left, slip on the right and always in sight. */
     @media screen and (min-width: 760px) {
-      .layout { display: grid; grid-template-columns: minmax(330px, 5fr) minmax(0, 7fr); gap: 24px; }
+      .layout { display: grid; grid-template-columns: minmax(360px, 5fr) minmax(0, 7fr); gap: 24px; max-width: 1200px; margin: 0 auto; padding: 24px 20px; }
       .slip-card { grid-column: 2; grid-row: 1; align-self: start; position: sticky; top: 24px; }
-      .form-card { grid-column: 1; grid-row: 1; }
+      .form-card { grid-column: 1; grid-row: 1; align-self: start; overflow: hidden; border-radius: 12px; background: var(--paper); }
+      .step { padding: 20px; }
+      .pad button { height: 60px; }
     }
-    /* Phone: only the form, with the buttons always at the bottom. The slip is still drawn for the PDF. */
+    /* Phone: the slip shows only at the end, with the buttons at the bottom. */
     @media screen and (max-width: 759.98px) {
-      :root { --bar: 73px; }
-      html { scroll-padding: 12px 0 calc(var(--bar) + 16px); }
-      input { scroll-margin-top: 34px; }
-      .top { padding: 10px 16px; }
-      .layout { padding: 0; }
-      .slip-card { display: none; }
-      .form-card { max-width: 640px; margin: auto; padding: 16px 16px calc(var(--bar) + 16px + env(safe-area-inset-bottom)); border-radius: 0; }
+      body { background: var(--paper); }
+      .layout { display: flex; flex-direction: column; }
+      .form-card { display: contents; }
+      .so-far { order: 0; } .slip-card { order: 1; padding: 12px 16px 0; } .step { order: 2; }
+      body:not([data-step="4"]) .slip-card, body[data-step="4"] h2, #slipNote { display: none; }
+      body[data-step="4"] { --bar: 77px; }
+      body[data-step="4"] .step { padding: 8px 16px calc(var(--bar) + 16px + env(safe-area-inset-bottom)); }
       .actions { position: fixed; z-index: 10; left: 0; right: 0; bottom: 0; margin: 0; padding: 12px 16px max(12px, env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--line); }
     }
-    /* Room below, so even the last boxes can move up clear of the phone's keyboard. */
-    @media screen and (max-width: 759.98px) and (pointer: coarse) { body.typed .form-card { padding-bottom: 50vh; } }
-    @media (max-width: 339.98px) { .grid > div { grid-column: 1 / -1; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } html { scroll-behavior: auto; } }
     @page { margin: 0; }
     @media print {
@@ -130,77 +131,72 @@
     <h1>Weight Slip</h1>
   </header>
 
-  <div class="layout">
+  <main class="layout">
   <div class="slip-card">
-    <button type="button" id="slipOpen" aria-label="Open the slip full size"><canvas id="slip" width="2520" height="1440" role="img" aria-label="Preview of the weight slip"></canvas></button>
+    <button type="button" id="slipOpen" aria-label="Open the slip full size"><canvas id="slip" width="2520" height="1440" role="img" aria-label="The weight slip"></canvas></button>
     <p id="slipNote" class="no-print"></p>
   </div>
 
   <div class="form-card no-print">
-    <div class="grid">
-      <div class="wide">
-        <label for="vehicleNo">Vehicle no.</label>
-        <div class="combo" id="vehicleBox">
-          <input id="vehicleNo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Select or type vehicle no." />
-          <button type="button" class="combo-open" id="vehicleOpen" aria-label="Show vehicle numbers" aria-expanded="false" aria-controls="vehicleList"><svg width="14" height="9" viewBox="0 0 14 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5 7 7l5.5-5.5"/></svg></button>
-          <div id="vehicleList" hidden></div>
-        </div>
-        <p id="vehicleError" class="error-msg" role="alert"></p>
-      </div>
-      <div class="wide">
-        <label for="material">Material</label>
-        <input id="material" type="text" autocomplete="off" placeholder="Select or type material" />
-        <div class="chips no-print">
-          <button type="button" class="chip" aria-pressed="false" onclick="setMaterial('Broken rice')">Broken rice</button>
-          <button type="button" class="chip" aria-pressed="false" onclick="setMaterial('Rice')">Rice</button>
-          <button type="button" class="chip" aria-pressed="false" onclick="setMaterial('Paddy')">Paddy</button>
-          <button type="button" class="chip" aria-pressed="false" onclick="setMaterial('Rice bran')">Rice bran</button>
-          <button type="button" class="chip" aria-pressed="false" onclick="setMaterial('Rice husk')">Rice husk</button>
-        </div>
-      </div>
-      <div>
-        <label for="grossWeight">Gross weight (kg)</label>
-        <input id="grossWeight" type="number" min="0" step="any" inputmode="decimal" oninput="calcNet()" placeholder="0" />
-      </div>
-      <div>
-        <label for="weighingTime">Gross time</label>
-        <input id="weighingTime" type="time" />
-      </div>
-      <div>
-        <label for="tareWeight">Tare weight (kg)</label>
-        <input id="tareWeight" type="number" min="0" step="any" inputmode="decimal" oninput="calcNet()" placeholder="0" />
-      </div>
-      <div>
-        <label for="tareTime">Tare time</label>
-        <input id="tareTime" type="time" />
-      </div>
-      <p id="weightError" class="error-msg wide" role="alert"></p>
-      <div class="net-box wide">
-        <span>Net weight</span>
-        <span id="netWeight">–</span>
-        <span id="netWords" aria-live="polite"></span>
-      </div>
-      <div>
-        <label for="charge">Charge (Rs.)</label>
-        <input id="charge" type="number" min="0" step="any" inputmode="decimal" />
-      </div>
-      <div>
-        <label for="serialNo">Serial no.</label>
-        <input id="serialNo" type="text" inputmode="numeric" autocomplete="off" />
-      </div>
-      <div class="wide">
-        <label for="sheetDate">Date</label>
-        <input id="sheetDate" type="date" />
-      </div>
-    </div>
+    <nav class="so-far" id="soFar" aria-label="Entered so far"></nav>
 
-    <div class="actions no-print">
-      <button type="button" class="btn" onclick="resetForm()">New sheet</button>
-      <button type="button" class="btn btn-primary" id="pdfBtn" onclick="getPdf()">Download</button>
-    </div>
-  </div>
+    <section class="step">
+      <h2 tabindex="-1">Which lorry?</h2>
+      <div class="tiles" id="lorries"></div>
+      <div class="type">
+        <input id="vehicleNo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="next" aria-label="Other lorry number" placeholder="Other lorry number" />
+        <button type="button" class="btn" onclick="next()">Next</button>
+      </div>
+      <p id="vehicleError" class="error-msg" role="alert"></p>
+      <button type="button" class="link" id="removeLorry"></button>
+    </section>
 
+    <section class="step" hidden>
+      <h2 tabindex="-1">What is in it?</h2>
+      <div class="tiles" id="materials"></div>
+      <div class="type">
+        <input id="material" type="text" autocomplete="off" enterkeyhint="next" aria-label="Other material" placeholder="Other material" />
+        <button type="button" class="btn" onclick="next()">Next</button>
+      </div>
+    </section>
+
+    <section class="step" hidden>
+      <h2 tabindex="-1">Gross weight (loaded)</h2>
+      <div class="weight"><output id="grossShown"></output> kg</div>
+      <p class="words" id="grossWords"></p>
+      <p id="grossError" class="error-msg" role="alert"></p>
+      <div class="pad" data-for="grossWeight"></div>
+      <div class="after-pad"><button type="button" class="btn btn-primary" onclick="next()">Next</button></div>
+    </section>
+
+    <section class="step" hidden>
+      <h2 tabindex="-1">Tare weight (empty)</h2>
+      <div class="weight"><output id="tareShown"></output> kg</div>
+      <div class="net"><span>Net weight</span><span id="netWeight">–</span></div>
+      <p id="weightError" class="error-msg" role="alert"></p>
+      <div class="pad" data-for="tareWeight"></div>
+      <div class="after-pad"><button type="button" class="btn" onclick="go(4)">Skip</button><button type="button" class="btn btn-primary" onclick="next()">Make slip</button></div>
+    </section>
+
+    <section class="step" hidden>
+      <h2 tabindex="-1">Check and download</h2>
+      <p class="words" id="netWords" aria-live="polite"></p>
+      <div class="two">
+        <div><label for="serialNo">Serial no.</label><input id="serialNo" type="text" inputmode="numeric" autocomplete="off" /></div>
+        <div><label for="charge">Charge (Rs.)</label><input id="charge" type="number" min="0" step="any" inputmode="decimal" /></div>
+        <div><label for="weighingTime">Gross time</label><input id="weighingTime" type="time" /></div>
+        <div><label for="tareTime">Tare time</label><input id="tareTime" type="time" /></div>
+        <div class="wide"><label for="sheetDate">Date</label><input id="sheetDate" type="date" /></div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" onclick="resetForm()">New slip</button>
+        <button type="button" class="btn btn-primary" id="pdfBtn" onclick="getPdf()">Download</button>
+      </div>
+    </section>
+
+    <input id="grossWeight" type="hidden" /><input id="tareWeight" type="hidden" />
   </div>
+  </main>
 
   <dialog id="big" class="no-print" aria-label="Full size slip"><canvas id="bigSlip"></canvas><button type="button" class="btn" id="bigClose">Close</button></dialog>
 
@@ -258,7 +254,6 @@
     const takeForm = () => Object.fromEntries(FIELDS.map(id => [id, $(id).value]));
     function putForm(values) {
       FIELDS.forEach(id => { if (id in values) $(id).value = values[id]; });
-      markMaterial();
       calcNet();
     }
     const hasEntry = values => CLEARED.some(id => values[id]);
@@ -267,21 +262,10 @@
       if (hasEntry(values)) writeStore(DRAFT_KEY, values); else clearDraft();
     }
 
-    function markMaterial() {
-      const current = $('material').value.trim().toLowerCase();
-      document.querySelectorAll('#material ~ .chips .chip').forEach(chip =>
-        chip.setAttribute('aria-pressed', String(chip.textContent.toLowerCase() === current)));
-    }
-    function setMaterial(name) {
-      $('material').value = name;
-      markMaterial();
-      drawSlip();
-      keepDraft();
-    }
-
     function showError(msg, fieldId) {
       // The message sits right under the box it is about.
       $('vehicleError').textContent = fieldId === 'vehicleNo' ? msg : '';
+      $('grossError').textContent = fieldId === 'grossWeight' ? msg : '';
       $('weightError').textContent = fieldId === 'tareWeight' ? msg : '';
       FIELDS.forEach(id => $(id).classList.toggle('bad', !!msg && id === fieldId));
     }
@@ -319,7 +303,7 @@
       const gross = parseFloat($('grossWeight').value);
       const tare = parseFloat($('tareWeight').value);
       if (!isNaN(gross) && !isNaN(tare)) {
-        if (tare > gross) showError('Warning: Tare weight is greater than Gross weight.', 'tareWeight');
+        if (tare > gross) showError('Tare is more than gross. Please check the weights.', 'tareWeight');
         else showError('');
         const net = Math.round((gross - tare) * 100) / 100;
         $('netWeight').textContent = slipKg(net);
@@ -354,23 +338,22 @@
       const before = takeForm();
       CLEARED.forEach(id => { $(id).value = ''; });
       setDefaults();
-      markMaterial();
       calcNet();
       const unsaved = !!readStore(DRAFT_KEY, null);
       clearDraft();
-      $('vehicleNo').focus();
-      if (unsaved && hasEntry(before)) showToast('Form cleared', () => { putForm(before); isSet.date = isSet.gross = isSet.tare = true; keepDraft(); });
+      go(0);
+      if (unsaved && hasEntry(before)) showToast('Form cleared', () => { putForm(before); isSet.date = isSet.gross = isSet.tare = true; keepDraft(); go(4); });
     }
 
     function readyToUse(action) {
       if (!$('vehicleNo').value.trim() && !parseFloat($('grossWeight').value)) {
         showError(`Please enter at least a Vehicle no. or Gross weight before ${action}.`, 'vehicleNo');
-        $('vehicleNo').focus();
+        go(0);
         return false;
       }
       if (tareTooBig()) {
         showError('Tare weight is greater than Gross weight. Please correct it first.', 'tareWeight');
-        $('tareWeight').focus();
+        go(3);
         return false;
       }
       showError('');
@@ -511,6 +494,7 @@
       $('slipNote').textContent = isSample
         ? 'This is a sample. Your slip shows here as you type.'
         : 'Your slip. Tap the picture to see it big.';
+      showSteps();
     }
 
     // A one-page PDF holding the slip picture, 210 x 120 mm. Made here, so it also works without internet.
@@ -582,79 +566,136 @@
     $('slipOpen').onclick = showBig;
     $('big').onclick = () => $('big').close();
 
-    // ----- Vehicle dropdown: pick one, or type a new one. New ones are added when the PDF is made. -----
+    // ----- Steps: lorry, material, gross, tare, slip. One question on the screen at a time. -----
     const VEHICLES_KEY = 'hanuman_weight_vehicles_v1';
+    const LORRY_KEY = 'hanuman_weight_lorry_details_v1'; // each lorry's last material and charge
     const FIRST_VEHICLES = ['AP02V5400', 'TS04T4947'];
+    const MATERIALS = ['Broken rice', 'Rice', 'Paddy', 'Rice bran', 'Rice husk'];
+    const ASKED = ['vehicleNo', 'material', 'grossWeight', 'tareWeight'];
     let vehicles = readStore(VEHICLES_KEY, FIRST_VEHICLES);
+    let step = 0, removing = false;
     const plain = v => v.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const has = id => /weight/i.test(id) ? parseFloat($(id).value) > 0 : !!$(id).value.trim();
+    const fire = id => $(id).dispatchEvent(new Event('input', { bubbles: true }));
+
+    function go(n) {
+      step = n;
+      removing = false;
+      document.body.dataset.step = n;
+      document.querySelectorAll('.step').forEach((el, i) => { el.hidden = i !== n; });
+      showSteps();
+      scrollTo(0, 0);
+      document.querySelectorAll('.step h2')[n].focus({ preventScroll: true });
+    }
+    // On to the next question that has no answer yet, or to the slip.
+    function next() {
+      if (step === 0 && !has('vehicleNo')) { showError('Pick a lorry or type its number.', 'vehicleNo'); return; }
+      if (step === 2 && !has('grossWeight')) { showError('Type the gross weight first.', 'grossWeight'); return; }
+      if (step === 3 && !has('tareWeight')) { showError('Type the tare weight, or tap Skip.', 'tareWeight'); return; }
+      if (step === 3 && tareTooBig()) return; // the message is already showing
+      if (step === 2 && tareTooBig()) { go(3); return; }
+      for (let i = step + 1; i < 4; i++) if (!has(ASKED[i])) { go(i); return; }
+      go(4);
+    }
+
     function rememberVehicle(value) {
       const v = plain(value);
       if (!v) return;
       vehicles = [v, ...vehicles.filter(x => x !== v)].slice(0, 50); // latest first
       writeStore(VEHICLES_KEY, vehicles);
+      writeStore(LORRY_KEY, { ...readStore(LORRY_KEY, {}), [v]: { material: $('material').value.trim(), charge: $('charge').value } });
     }
-    function closeVehicles() {
-      $('vehicleList').hidden = true;
-      $('vehicleOpen').setAttribute('aria-expanded', 'false');
+    function tapLorry(v) {
+      if (removing) {
+        const before = vehicles;
+        vehicles = vehicles.filter(x => x !== v);
+        writeStore(VEHICLES_KEY, vehicles);
+        showSteps();
+        showToast(`${v} removed`, () => { vehicles = before; writeStore(VEHICLES_KEY, vehicles); showSteps(); });
+        return;
+      }
+      const last = readStore(LORRY_KEY, {})[v];
+      $('vehicleNo').value = v;
+      if (last) { $('material').value = last.material; $('charge').value = last.charge; }
+      fire('vehicleNo');
+      next();
     }
-    function openVehicles(filter = '') {
-      const list = $('vehicleList');
-      const found = vehicles.filter(v => v.includes(plain(filter)));
-      list.replaceChildren(...found.map(v => {
-        const line = document.createElement('div');
-        const pick = document.createElement('button');
-        const drop = document.createElement('button');
-        pick.type = drop.type = 'button';
-        pick.textContent = v;
-        pick.onclick = () => {
-          $('vehicleNo').value = v;
-          $('vehicleNo').dispatchEvent(new Event('input', { bubbles: true }));
-          closeVehicles();
-        };
-        drop.textContent = '×';
-        drop.setAttribute('aria-label', `Remove ${v} from the list`);
-        drop.onclick = () => {
-          const before = vehicles;
-          vehicles = vehicles.filter(x => x !== v);
-          writeStore(VEHICLES_KEY, vehicles);
-          openVehicles(filter);
-          showToast(`${v} removed from the list`, () => { vehicles = before; writeStore(VEHICLES_KEY, vehicles); });
-        };
-        line.append(pick, drop);
-        return line;
+    function tile(name, note, pressed, tap) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = name;
+      if (note) { const s = document.createElement('small'); s.textContent = note; b.append(s); }
+      b.setAttribute('aria-pressed', String(pressed));
+      b.onclick = tap;
+      return b;
+    }
+
+    // Everything on the screen that follows from what is entered.
+    function showSteps() {
+      const now = ASKED.map(id => $(id).value.trim());
+      const kg = v => parseFloat(v) > 0 ? Number(v).toLocaleString('en-IN') : '–';
+      const cells = [['Lorry', now[0].toUpperCase() || '–'], ['Material', now[1] || '–'], ['Gross', kg(now[2])], ['Tare', kg(now[3])]];
+      $('soFar').replaceChildren(...cells.map(([name, value], i) => {
+        const b = document.createElement('button'), s = document.createElement('small'), v = document.createElement('b');
+        b.type = 'button'; s.textContent = name; v.textContent = value;
+        b.append(s, v);
+        if (i === step) b.setAttribute('aria-current', 'step');
+        b.onclick = () => go(i);
+        return b;
       }));
-      list.hidden = !found.length;
-      $('vehicleOpen').setAttribute('aria-expanded', String(!!found.length));
+      const lorry = plain(now[0]), details = readStore(LORRY_KEY, {});
+      const typing = document.activeElement === $('vehicleNo');
+      $('lorries').classList.toggle('removing', removing);
+      $('lorries').replaceChildren(...vehicles.filter(v => !typing || v.includes(lorry)).map(v => {
+        const d = details[v] || {};
+        const note = removing ? 'Tap to remove' : [d.material, d.charge && 'Rs. ' + d.charge].filter(Boolean).join(', ');
+        return tile(v, note, !removing && v === lorry, () => tapLorry(v));
+      }));
+      $('removeLorry').textContent = removing ? 'Done removing' : 'Remove a lorry from this list';
+      $('removeLorry').hidden = !vehicles.length;
+      $('materials').replaceChildren(...MATERIALS.map(m => tile(m, '', m.toLowerCase() === now[1].toLowerCase(), () => { $('material').value = m; fire('material'); next(); })));
+      [['grossShown', now[2]], ['tareShown', now[3]]].forEach(([id, v]) => {
+        $(id).textContent = v ? Number(v).toLocaleString('en-IN') : '0';
+        $(id).classList.toggle('none', !v);
+      });
+      $('grossWords').textContent = has('grossWeight') ? weightWords(now[2]) : '';
     }
-    $('vehicleOpen').onclick = () => {
-      if (!$('vehicleList').hidden) { closeVehicles(); return; }
-      $('vehicleOpen').focus();
-      openVehicles();
-      if (!vehicles.length) showToast('No vehicles yet. Type one and it is added when you make the PDF.');
-    };
-    $('vehicleNo').addEventListener('click', () => openVehicles());
-    $('vehicleNo').addEventListener('input', e => { if (e.isTrusted) openVehicles($('vehicleNo').value); });
-    // Tapping in the list must not take the focus away and close it.
-    $('vehicleList').addEventListener('mousedown', e => e.preventDefault());
-    $('vehicleBox').addEventListener('focusout', e => { if (!$('vehicleBox').contains(e.relatedTarget)) closeVehicles(); });
-    document.addEventListener('pointerdown', e => { if (!$('vehicleBox').contains(e.target)) closeVehicles(); });
-    $('vehicleBox').addEventListener('keydown', e => {
-      if (e.key === 'Escape') { closeVehicles(); $('vehicleNo').focus(); return; }
-      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-      e.preventDefault();
-      if ($('vehicleList').hidden) openVehicles();
-      const picks = [...$('vehicleList').querySelectorAll('button:first-child')];
-      const at = picks.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1);
-      if (at < 0) $('vehicleNo').focus(); else if (picks[at]) picks[at].focus();
+    $('removeLorry').onclick = () => { removing = !removing; showSteps(); };
+
+    // Number pad. A weight can have up to 6 figures.
+    function press(id, key) {
+      const old = $(id).value;
+      const now = key === 'back' ? old.slice(0, -1) : (old + key).replace(/^0+/, '');
+      if (now.length > 6 || now === old) return;
+      $(id).value = now;
+      fire(id);
+    }
+    document.querySelectorAll('.pad').forEach(pad => {
+      [...'123456789', '00', '0', 'back'].forEach(key => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        if (key === 'back') {
+          b.innerHTML = '<svg viewBox="0 0 32 24" width="32" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3h18v18H11L3 12zM16 8.5l7 7M23 8.5l-7 7"/></svg>';
+          b.setAttribute('aria-label', 'Remove the last figure');
+        } else b.textContent = key;
+        b.onclick = () => press(pad.dataset.for, key);
+        pad.append(b);
+      });
+    });
+    // On a computer the keyboard works too.
+    document.addEventListener('keydown', e => {
+      if ((step !== 2 && step !== 3) || e.ctrlKey || e.metaKey || e.altKey || $('big').open) return;
+      if (/^\d$/.test(e.key)) press(ASKED[step], e.key);
+      else if (e.key === 'Backspace') press(ASKED[step], 'back');
+      else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') next();
+      else return;
+      if (e.key !== 'Enter' || e.target.tagName !== 'BUTTON') e.preventDefault();
     });
 
-    // Enter goes to the next box; after the last one it goes to the PDF button.
-    FIELDS.forEach((id, i) => {
+    FIELDS.forEach(id => {
       const el = $(id);
-      el.setAttribute('enterkeyhint', i < FIELDS.length - 1 ? 'next' : 'done');
       el.addEventListener('input', () => {
-        if (id === 'material') markMaterial();
-        if (id === 'vehicleNo') showError(tareTooBig() ? 'Warning: Tare weight is greater than Gross weight.' : '', 'tareWeight');
+        if (id === 'vehicleNo') showError(tareTooBig() ? 'Tare is more than gross. Please check the weights.' : '', 'tareWeight');
         if (id === 'sheetDate') isSet.date = true;
         if (id === 'weighingTime') isSet.gross = true;
         if (id === 'tareTime') isSet.tare = true;
@@ -662,34 +703,29 @@
         if ((id === 'grossWeight' || id === 'tareWeight') && !isSet.date) { stampDate(); isSet.date = true; }
         if (id === 'grossWeight' && !isSet.gross) { stampTime('weighingTime'); isSet.gross = true; }
         if (id === 'tareWeight' && !isSet.tare) { stampTime('tareTime'); isSet.tare = true; }
-        drawSlip();
+        if (/Weight$/.test(id)) calcNet(); else drawSlip();
         keepDraft();
       });
       el.addEventListener('keydown', e => {
         if (e.key !== 'Enter' || e.isComposing) return;
         e.preventDefault();
-        $(FIELDS[i + 1] || 'pdfBtn').focus();
+        if (step < 2) next(); else el.blur();
       });
     });
-    // On a phone, bring the tapped box to the top, clear of the keyboard.
-    document.addEventListener('focusin', e => {
-      if (e.target.tagName !== 'INPUT' || !matchMedia('(max-width: 759.98px) and (pointer: coarse)').matches) return;
-      document.body.classList.add('typed'); // stays on: taking the room away would move Download under the finger
-      setTimeout(() => { if (document.activeElement === e.target) e.target.scrollIntoView({ block: 'start' }); }, 280);
-    });
-    // Scrolling the page must never change a typed weight.
-    ['grossWeight', 'tareWeight'].forEach(id =>
-      $(id).addEventListener('wheel', () => $(id).blur(), { passive: true }));
 
     setDefaults();
     // The slip is drawn again once its font is ready.
     if (document.fonts) document.fonts.load('30px SlipType').then(drawSlip, () => {});
     calcNet();
+    go(0);
     function start(kept) {
       const draft = kept && hasEntry(kept) ? kept : readStore(DRAFT_KEY, null);
       if (!draft || !hasEntry(draft)) return;
       putForm(draft);
-      isSet.date = isSet.gross = isSet.tare = true;
+      isSet.date = isSet.gross = has('grossWeight');
+      isSet.tare = has('tareWeight'); // a lorry back for its tare gets the time of now
+      const at = ASKED.findIndex(id => !has(id));
+      go(at < 0 ? 4 : at);
       if (draft !== kept) showToast('Your unfinished sheet is back');
     }
     const hot = window.claude && window.claude.hot;
